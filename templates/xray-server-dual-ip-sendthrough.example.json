@@ -1,0 +1,69 @@
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "tag": "vless-xhttp-reality",
+      "listen": "203.0.113.55",
+      "port": 443,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "<UUID_PRIMARY>",
+            "email": "primary-xhttp"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "xhttpSettings": {
+          "path": "/api/v2/<RANDOM_12_HEX>",
+          "mode": "auto",
+          "xPaddingBytes": "100-1000"
+        },
+        "security": "reality",
+        "realitySettings": {
+          "show": false,
+          "target": "127.0.0.1:8444",
+          "xver": 0,
+          "serverNames": ["assets.example.com"],
+          "privateKey": "<XRAY_X25519_PRIVATE_KEY>",
+          "shortIds": ["<RANDOM_16_HEX>"]
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": ["http", "tls", "quic"]
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "direct",
+      "protocol": "freedom",
+      "sendThrough": "203.0.113.10"
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole"
+    }
+  ],
+  "routing": {
+    "domainStrategy": "IPIfNonMatch",
+    "rules": [
+      {
+        "type": "field",
+        "ip": ["geoip:private", "203.0.113.10/32", "203.0.113.55/32"],
+        "outboundTag": "block"
+      },
+      {
+        "type": "field",
+        "protocol": ["bittorrent"],
+        "outboundTag": "block"
+      }
+    ]
+  }
+}

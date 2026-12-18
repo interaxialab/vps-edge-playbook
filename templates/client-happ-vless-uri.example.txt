@@ -1,0 +1,4 @@
+# Шаблон ссылки для Happ (iOS / Android) — VLESS + XHTTP + REALITY + xmux (maxConnections=2) + fp=firefox
+# Замените все <PLACEHOLDER> на свои значения (в path слеши кодируются как %2F).
+
+vless://<CLIENT_UUID>@203.0.113.10:2083?encryption=none&security=reality&type=xhttp&mode=stream-one&path=%2Fapi%2Fv2%2F<RANDOM_12_HEX>&sni=edge.example.com&fp=firefox&pbk=<XRAY_X25519_PUBLIC_KEY>&sid=<RANDOM_16_HEX>&extra=%7B%22xmux%22%3A%7B%22maxConnections%22%3A2%2C%22cMaxReuseTimes%22%3A0%2C%22hMaxRequestTimes%22%3A%22600-900%22%2C%22hMaxReusableSecs%22%3A%221800-3000%22%7D%7D#My-XHTTP-Edge

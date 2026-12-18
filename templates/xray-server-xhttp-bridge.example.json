@@ -1,0 +1,106 @@
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "tag": "vless-xhttp-reality",
+      "listen": "0.0.0.0",
+      "port": 2083,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "<UUID_LOCAL_EXIT>",
+            "email": "entry-xhttp"
+          },
+          {
+            "id": "<UUID_CASCADE_TO_EXIT_VPS>",
+            "email": "exit-bridge"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "xhttpSettings": {
+          "path": "/api/v2/<RANDOM_12_HEX>",
+          "mode": "auto",
+          "xPaddingBytes": "100-1000"
+        },
+        "security": "reality",
+        "realitySettings": {
+          "show": false,
+          "target": "127.0.0.1:8444",
+          "xver": 0,
+          "serverNames": ["edge.example.com"],
+          "privateKey": "<XRAY_X25519_PRIVATE_KEY>",
+          "shortIds": ["<RANDOM_16_HEX>"]
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": ["http", "tls", "quic"]
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "direct",
+      "protocol": "freedom"
+    },
+    {
+      "tag": "relay-exit",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "198.51.100.20",
+            "port": 443,
+            "users": [
+              {
+                "id": "<EXIT_VPS_UUID>",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "exit.example.com",
+          "fingerprint": "firefox",
+          "publicKey": "<EXIT_VPS_PUBLIC_KEY>",
+          "shortId": "<EXIT_VPS_SHORT_ID>"
+        }
+      }
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole"
+    }
+  ],
+  "routing": {
+    "domainStrategy": "IPIfNonMatch",
+    "rules": [
+      {
+        "type": "field",
+        "ip": ["geoip:private", "203.0.113.10/32"],
+        "outboundTag": "block"
+      },
+      {
+        "type": "field",
+        "protocol": ["bittorrent"],
+        "outboundTag": "block"
+      },
+      {
+        "type": "field",
+        "user": ["exit-bridge"],
+        "outboundTag": "relay-exit"
+      }
+    ]
+  }
+}

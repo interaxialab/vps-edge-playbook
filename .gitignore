@@ -1,0 +1,14 @@
+# Never commit real secrets, keys, or live configs
+.env
+.env.*
+*.key
+*.pem
+*.crt
+*.tar.gz
+*.zip
+*live*.json
+*secret*
+*backup*
+*.bak
+.DS_Store
+Thumbs.db
